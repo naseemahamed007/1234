@@ -1,3 +1,6 @@
-streamlit
-pandas
-plotly
+streamlit==1.27.0
+pandas==2.1.0
+plotly==5.18.0
+torch==2.1.0
+transformers==4.44.2
+
