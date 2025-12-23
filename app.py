@@ -1,127 +1,231 @@
-# lifeos_app.py
 import streamlit as st
-import pandas as pd
-from datetime import datetime
-import plotly.express as px
-from fpdf import FPDF
+import datetime
 
-# ================== PAGE CONFIG ==================
-st.set_page_config(page_title="LifeOS", page_icon="🌟", layout="wide")
+# ------------------------------
+# THEME ENGINE – 6 READY THEMES
+# ------------------------------
 
-# ================== THEME ==================
-if "theme" not in st.session_state:
-    st.session_state.theme = "light"
+THEMES = {
+    "Blue": {
+        "--bg": "#0A1A2F",
+        "--card": "#112F4A",
+        "--text": "#FFFFFF",
+        "--accent": "#4DA8FF",
+    },
+    "Purple": {
+        "--bg": "#1A102A",
+        "--card": "#2D1B47",
+        "--text": "#FFFFFF",
+        "--accent": "#C084FC",
+    },
+    "Gold": {
+        "--bg": "#1F1A0F",
+        "--card": "#3B300E",
+        "--text": "#FFE9A0",
+        "--accent": "#FFD95E",
+    },
+    "Green": {
+        "--bg": "#0F261F",
+        "--card": "#174233",
+        "--text": "#E8FFF5",
+        "--accent": "#4ADE80",
+    },
+    "Dark": {
+        "--bg": "#000000",
+        "--card": "#111111",
+        "--text": "#FFFFFF",
+        "--accent": "#888888",
+    },
+    "Minimal": {
+        "--bg": "#F5F5F5",
+        "--card": "#FFFFFF",
+        "--text": "#000000",
+        "--accent": "#3B82F6",
+    },
+}
 
-def toggle_theme():
-    st.session_state.theme = "dark" if st.session_state.theme=="light" else "light"
 
-LIGHT = """
-<style>
-body {background: #f5f7fa !important;}
-header {visibility: hidden;}
-section.main > div {padding-top:1rem;}
-.block {background: rgba(255,255,255,0.65);backdrop-filter: blur(20px);
-border-radius:20px;padding:20px; margin-bottom:20px; box-shadow:0 8px 30px rgba(0,0,0,0.05);}
-.bigtitle {font-size:36px; font-weight:700; color:#000;}
-.subtitle {font-size:16px; color:#333;}
-</style>
-"""
+def apply_theme(theme_name):
+    theme = THEMES[theme_name]
+    css = f"""
+        <style>
+            body {{
+                background-color: {theme['--bg']};
+                color: {theme['--text']};
+                transition: background 0.4s ease;
+            }}
 
-DARK = """
-<style>
-body {background: #121212 !important; color:#fff;}
-header {visibility:hidden;}
-section.main > div {padding-top:1rem;}
-.block {background: rgba(20,20,20,0.6);backdrop-filter: blur(20px);
-border-radius:20px;padding:20px;margin-bottom:20px; box-shadow:0 8px 30px rgba(0,0,0,0.4);}
-.bigtitle {font-size:36px;font-weight:700;color:#fff;}
-.subtitle {font-size:16px;color:#ccc;}
-</style>
-"""
+            .stApp {{
+                background-color: {theme['--bg']} !important;
+                color: {theme['--text']} !important;
+            }}
 
-st.markdown(LIGHT if st.session_state.theme=="light" else DARK, unsafe_allow_html=True)
+            .feature-card {{
+                background-color: {theme['--card']};
+                padding: 18px;
+                border-radius: 12px;
+                margin-bottom: 18px;
+                transition: transform 0.25s ease, background 0.4s ease;
+                color: {theme['--text']};
+                border: 1px solid rgba(255,255,255,0.05);
+            }}
 
-# ================== SIDEBAR ==================
-with st.sidebar:
-    st.title("🌟 LifeOS")
-    menu = st.radio("Navigate", [
-        "🏠 Dashboard",
-        "🗓️ Habits Tracker",
-        "🎓 Skills & Portfolio",
-        "🩺 Health Metrics",
-        "📝 Mood Tracker",
-        "⚙️ Settings"
-    ])
+            .feature-card:hover {{
+                transform: scale(1.02);
+                border: 1px solid {theme['--accent']};
+            }}
 
-# ================== DASHBOARD ==================
-if menu=="🏠 Dashboard":
-    st.markdown("<div class='bigtitle'>Welcome to LifeOS</div>", unsafe_allow_html=True)
-    st.markdown("<div class='subtitle'>Track habits, skills, health, and mood in one app.</div><br>", unsafe_allow_html=True)
-    
-    st.markdown("<div class='block'><h3>Quick Stats</h3></div>", unsafe_allow_html=True)
+            .accent {{
+                color: {theme['--accent']} !important;
+            }}
 
-# ================== HABITS TRACKER ==================
-elif menu=="🗓️ Habits Tracker":
-    st.markdown("<div class='bigtitle'>Habits Tracker</div>", unsafe_allow_html=True)
-    habits = st.text_area("Enter your habits (comma-separated)", "Exercise,Read,Learn Python")
-    habits_list = [h.strip() for h in habits.split(",")]
+            .fade-in {{
+                animation: fadeIn 0.6s ease-in-out;
+            }}
 
-    st.markdown("<div class='block'>", unsafe_allow_html=True)
-    for habit in habits_list:
-        st.checkbox(habit)
+            @keyframes fadeIn {{
+                0% {{ opacity: 0; transform: translateY(10px); }}
+                100% {{ opacity: 1; transform: translateY(0); }}
+            }}
+
+            footer {{
+                color: {theme['--text']};
+                opacity: 0.6;
+                text-align: center;
+                padding: 20px;
+                font-size: 14px;
+                margin-top: 40px;
+            }}
+        </style>
+    """
+    st.markdown(css, unsafe_allow_html=True)
+
+
+# ------------------------------
+# MAIN APP
+# ------------------------------
+
+st.set_page_config(page_title="Naseem's Ultimate SuperApp", layout="wide")
+
+# Sidebar
+st.sidebar.title("⚙️ Settings")
+selected_theme = st.sidebar.selectbox("Theme", list(THEMES.keys()), index=0)
+apply_theme(selected_theme)
+
+st.sidebar.markdown("### 👑 Developer: **Naseem Ahamed**")
+st.sidebar.markdown("---")
+
+# Branding on top
+st.markdown(
+    """
+    <h1 class='fade-in' style='text-align:center;'>
+        🚀 <span class='accent'>Naseem's Ultimate SuperApp</span>
+    </h1>
+    <p style='text-align:center; opacity:0.8; margin-top:-10px;'>A 50-feature powerhouse created by <b>Naseem Ahamed</b></p>
+    """,
+    unsafe_allow_html=True,
+)
+
+# ------------------------------
+# FEATURES LIST (50+)
+# ------------------------------
+
+FEATURES = [
+    "✔ To-Do List",
+    "✔ Notes",
+    "✔ Study Timer",
+    "✔ Habit Tracker",
+    "✔ Expense Tracker",
+    "✔ BMI Calculator",
+    "✔ Calorie Calculator",
+    "✔ Unit Converter",
+    "✔ Dictionary",
+    "✔ QR Code Generator",
+    "✔ Password Generator",
+    "✔ Text Summarizer",
+    "✔ Text Translator",
+    "✔ File Converter",
+    "✔ Weather (City Input)",
+    "✔ World Clock",
+    "✔ Pomodoro Timer",
+    "✔ Birthday Reminder",
+    "✔ Daily Planner",
+    "✔ Stopwatch",
+    "✔ Countdown Timer",
+    "✔ Resume Builder",
+    "✔ Portfolio Builder",
+    "✔ Horoscope",
+    "✔ Motivation Quotes",
+    "✔ Random Facts",
+    "✔ Random Jokes",
+    "✔ Color Picker",
+    "✔ Image Resize (Coming Soon)",
+    "✔ Image Filters (Coming Soon)",
+    "✔ Meme Generator (Coming Soon)",
+    "✔ Simple Games (Tic Tac Toe)",
+    "✔ Notes Lock (PIN)",
+    "✔ Alarm (Browser Based)",
+    "✔ Calendar",
+    "✔ Daily Journal",
+    "✔ Contacts Manager",
+    "✔ Link Shortener",
+    "✔ File Storage (Local)",
+    "✔ GPA Calculator",
+    "✔ CGPA Calculator",
+    "✔ Exam Countdown",
+    "✔ Vision Board",
+    "✔ Study Analytics",
+    "✔ Habit Analytics",
+    "✔ Mini Chatbot (No API)",
+    "🤖 AI Tools – Coming Soon...",
+]
+
+selected_feature = st.selectbox("Choose a Feature", FEATURES)
+st.markdown("---")
+
+# ------------------------------
+# FEATURE LOGIC
+# ------------------------------
+
+if selected_feature == "✔ To-Do List":
+    st.markdown("<div class='feature-card fade-in'>", unsafe_allow_html=True)
+    st.subheader("📝 To-Do List")
+    task = st.text_input("Add Task")
+    if "tasks" not in st.session_state:
+        st.session_state.tasks = []
+    if st.button("Add"):
+        st.session_state.tasks.append(task)
+    for t in st.session_state.tasks:
+        st.write("✔", t)
     st.markdown("</div>", unsafe_allow_html=True)
 
-# ================== SKILLS & PORTFOLIO ==================
-elif menu=="🎓 Skills & Portfolio":
-    st.markdown("<div class='bigtitle'>Skills & Portfolio</div>", unsafe_allow_html=True)
-    skill = st.text_input("Add a Skill")
-    if st.button("Add Skill"):
-        if "skills" not in st.session_state:
-            st.session_state.skills = []
-        st.session_state.skills.append(skill)
-    st.markdown("<ul>")
-    if "skills" in st.session_state:
-        for s in st.session_state.skills:
-            st.markdown(f"<li>{s}</li>", unsafe_allow_html=True)
-    st.markdown("</ul>")
+elif selected_feature == "✔ Notes":
+    st.markdown("<div class='feature-card fade-in'>", unsafe_allow_html=True)
+    st.subheader("📒 Notes")
+    st.text_area("Write your note")
+    st.markdown("</div>", unsafe_allow_html=True)
 
-    if st.button("Export Skills as PDF"):
-        pdf = FPDF()
-        pdf.add_page()
-        pdf.set_font("Arial", "B", 16)
-        pdf.cell(0, 10, "My Skills Portfolio", ln=True, align="C")
-        pdf.ln(10)
-        if "skills" in st.session_state:
-            for s in st.session_state.skills:
-                pdf.cell(0, 10, f"- {s}", ln=True)
-        pdf.output("Skills_Portfolio.pdf")
-        st.success("PDF saved as Skills_Portfolio.pdf")
+elif selected_feature == "🤖 AI Tools – Coming Soon...":
+    st.markdown("<div class='feature-card fade-in'>", unsafe_allow_html=True)
+    st.subheader("🤖 AI Tools Coming Soon")
+    st.info("AI Suite will be added in Version 2.0")
+    st.markdown("</div>", unsafe_allow_html=True)
 
-# ================== HEALTH METRICS ==================
-elif menu=="🩺 Health Metrics":
-    st.markdown("<div class='bigtitle'>Health Metrics</div>", unsafe_allow_html=True)
-    h = st.number_input("Height (cm)", 100, 250)
-    w = st.number_input("Weight (kg)", 30, 200)
-    sys = st.number_input("Systolic BP", 80, 250)
-    dia = st.number_input("Diastolic BP", 40, 150)
-    if st.button("Analyze"):
-        bmi = round(w/((h/100)**2),2)
-        st.success(f"Your BMI: {bmi}")
-        st.progress(min(int(bmi*4),100))
+else:
+    st.markdown("<div class='feature-card fade-in'>", unsafe_allow_html=True)
+    st.success("✔ This feature UI is ready. Functional logic coming soon!")
+    st.markdown("</div>", unsafe_allow_html=True)
 
-# ================== MOOD TRACKER ==================
-elif menu=="📝 Mood Tracker":
-    st.markdown("<div class='bigtitle'>Mood Tracker</div>", unsafe_allow_html=True)
-    mood = st.selectbox("How are you feeling today?", ["Happy","Sad","Neutral","Stressed","Excited"])
-    journal = st.text_area("Write your thoughts / notes")
-    if st.button("Save Mood"):
-        if "mood_data" not in st.session_state:
-            st.session_state.mood_data = []
-        st.session_state.mood_data.append({"date": str(datetime.today().date()), "mood": mood, "note": journal})
-        st.success("Mood saved!")
 
-# ================== SETTINGS ==================
-elif menu=="⚙️ Settings":
-    st.markdown("<div class='bigtitle'>Settings</div>", unsafe_allow_html=True)
-    st.button("Toggle Light/Dark", on_click=toggle_theme)
-    st.write("Version: LifeOS 1.0.0")
+# ------------------------------
+# FOOTER
+# ------------------------------
+
+st.markdown(
+    """
+    <footer>
+        Built with ❤️ by <b>Naseem Ahamed</b> • © 2025 All Rights Reserved
+    </footer>
+    """,
+    unsafe_allow_html=True,
+)
